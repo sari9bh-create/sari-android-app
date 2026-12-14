@@ -81,12 +81,6 @@ class _QiblaWidgetsScreenState extends State<QiblaWidgetsScreen> {
               'الزاوية من الشمال: ${_qiblaAngle.toStringAsFixed(1)}°',
               style: GoogleFonts.tajawal(fontSize: 16, fontWeight: FontWeight.w700, color: widget.accentColor),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'سيتم ربط الدوران المباشر بحساس البوصلة بعد اكتمال البناء بنجاح.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
-            ),
           ],
         ),
       ),
@@ -125,16 +119,16 @@ class _QiblaWidgetsScreenState extends State<QiblaWidgetsScreen> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor.withValues(alpha: _widgetOpacity.clamp(0.15, 1.0)),
+                color: Theme.of(context).cardColor.withOpacity(_widgetOpacity.clamp(0.15, 1.0)),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: widget.accentColor.withValues(alpha: 0.35)),
+                border: Border.all(color: widget.accentColor.withOpacity(0.35)),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: widget.accentColor.withValues(alpha: 0.2),
+                      color: widget.accentColor.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
