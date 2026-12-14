@@ -61,30 +61,27 @@ class _AzkarTasbeehScreenState extends State<AzkarTasbeehScreen> {
   Widget build(BuildContext context) {
     final textColor = widget.isDark ? Colors.white : const Color(0xFF1B4332);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('الأذكار والمسبحة'),
-            bottom: TabBar(
-              labelColor: widget.accentColor,
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: widget.accentColor,
-              labelStyle: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
-              tabs: const [
-                Tab(text: 'المسبحة'),
-                Tab(text: 'أذكار الصباح'),
-              ],
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              _buildTasbeehTab(textColor),
-              _buildAzkarTab(textColor),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('الأذكار والمسبحة'),
+          bottom: TabBar(
+            labelColor: widget.accentColor,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: widget.accentColor,
+            labelStyle: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+            tabs: const [
+              Tab(text: 'المسبحة'),
+              Tab(text: 'أذكار الصباح'),
             ],
           ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildTasbeehTab(textColor),
+            _buildAzkarTab(textColor),
+          ],
         ),
       ),
     );
@@ -130,7 +127,7 @@ class _AzkarTasbeehScreenState extends State<AzkarTasbeehScreen> {
                 border: Border.all(color: widget.accentColor, width: 4),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.accentColor.withValues(alpha: 0.22),
+                    color: widget.accentColor.withOpacity(0.22),
                     blurRadius: 24,
                   ),
                 ],
@@ -156,7 +153,7 @@ class _AzkarTasbeehScreenState extends State<AzkarTasbeehScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       color: widget.accentColor,
-                      backgroundColor: widget.accentColor.withValues(alpha: 0.18),
+                      backgroundColor: widget.accentColor.withOpacity(0.18),
                     ),
                   ),
                 ],
