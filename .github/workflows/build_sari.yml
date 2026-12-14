@@ -30,11 +30,13 @@ jobs:
 
       - name: Fix Kotlin and SDK versions in Android files
         run: |
-          sed -i "s/ext.kotlin_version = .*/ext.kotlin_version = '1.9.24'/" android/build.gradle || true
-          sed -i "s/compileSdk = .*/compileSdk = 34/" android/app/build.gradle || true
-          sed -i "s/compileSdkVersion .*/compileSdkVersion 34/" android/app/build.gradle || true
-          sed -i "s/targetSdk = .*/targetSdk = 34/" android/app/build.gradle || true
-          sed -i "s/targetSdkVersion .*/targetSdkVersion 34/" android/app/build.gradle || true
+          if [ -f android/settings.gradle ]; then
+            sed -i -E 's/(org\.jetbrains\.kotlin\.android" version ")[0-9.]+/\11.9.24/' android/settings.gradle || true
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/compileSdk\s*=?\s*[a-zA-Z0-9_.()]+/compileSdk = 34/' android/app/build.gradle || true
+            sed -i -E 's/targetSdk\s*=?\s*[a-zA-Z0-9_.()]+/targetSdk = 34/' android/app/build.gradle || true
+          fi
 
       - name: Install dependencies
         run: flutter pub get
