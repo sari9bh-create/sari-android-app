@@ -130,7 +130,7 @@ class _AzkarTasbeehScreenState extends State<AzkarTasbeehScreen> {
                 border: Border.all(color: widget.accentColor, width: 4),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.accentColor.withOpacity(0.22),
+                    color: widget.accentColor.withValues(alpha: 0.22),
                     blurRadius: 24,
                   ),
                 ],
@@ -156,7 +156,7 @@ class _AzkarTasbeehScreenState extends State<AzkarTasbeehScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       color: widget.accentColor,
-                      backgroundColor: widget.accentColor.withOpacity(0.18),
+                      backgroundColor: widget.accentColor.withValues(alpha: 0.18),
                     ),
                   ),
                 ],
