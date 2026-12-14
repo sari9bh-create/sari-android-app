@@ -1,8 +1,5 @@
-import 'dart:math' as math;
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_compass/flutter_compass.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class QiblaWidgetsScreen extends StatefulWidget {
@@ -21,9 +18,6 @@ class QiblaWidgetsScreen extends StatefulWidget {
 
 class _QiblaWidgetsScreenState extends State<QiblaWidgetsScreen> {
   double _widgetOpacity = 0.85;
-  bool _alignedNotified = false;
-
-  // زاوية القبلة لموقع البحرين/الخليج كقيمة مبدئية دقيقة
   final double _qiblaAngle = Qibla(Coordinates(26.2572, 50.6119)).direction;
 
   final List> _widgetsCatalog = const [
@@ -43,105 +37,59 @@ class _QiblaWidgetsScreenState extends State<QiblaWidgetsScreen> {
   Widget build(BuildContext context) {
     final textColor = widget.isDark ? Colors.white : const Color(0xFF1B4332);
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('القبلة والويدجت'),
-            bottom: TabBar(
-              labelColor: widget.accentColor,
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: widget.accentColor,
-              labelStyle: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
-              tabs: const [
-                Tab(text: 'بوصلة القبلة'),
-                Tab(text: 'استوديو الويدجت (10)'),
-              ],
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              _buildQiblaTab(textColor),
-              _buildWidgetsStudioTab(textColor),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('القبلة والويدجت'),
+          bottom: TabBar(
+            labelColor: widget.accentColor,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: widget.accentColor,
+            labelStyle: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+            tabs: const [
+              Tab(text: 'اتجاه القبلة'),
+              Tab(text: 'استوديو الويدجت (10)'),
             ],
           ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildQiblaTab(textColor),
+            _buildWidgetsStudioTab(textColor),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildQiblaTab(Color textColor) {
-    return StreamBuilder<CompassEvent>(
-      stream: FlutterCompass.events,
-      builder: (context, snapshot) {
-        final heading = snapshot.data?.heading ?? 0.0;
-        final diff = ((_qiblaAngle - heading + 540) % 360) - 180;
-        final isAligned = diff.abs() < 4.0;
-
-        if (isAligned && !_alignedNotified) {
-          _alignedNotified = true;
-          HapticFeedback.mediumImpact();
-        } else if (!isAligned) {
-          _alignedNotified = false;
-        }
-
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  isAligned ? 'أنت الآن باتجاه القبلة تماماً' : 'وجّه الهاتف نحو علامة الكعبة',
-                  style: GoogleFonts.tajawal(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isAligned ? Colors.greenAccent : widget.accentColor,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'زاوية القبلة: ${_qiblaAngle.toStringAsFixed(1)}°',
-                  style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
-                ),
-                const SizedBox(height: 30),
-                Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).cardColor,
-                    border: Border.all(
-                      color: isAligned ? Colors.greenAccent : widget.accentColor,
-                      width: 4,
-                    ),
-                  ),
-                  child: Transform.rotate(
-                    angle: (diff * (math.pi / 180)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.navigation_rounded,
-                          size: 68,
-                          color: isAligned ? Colors.greenAccent : widget.accentColor,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'الكعبة المشرفة',
-                          style: GoogleFonts.tajawal(fontWeight: FontWeight.bold, color: textColor),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.explore_rounded, size: 78, color: widget.accentColor),
+            const SizedBox(height: 16),
+            Text(
+              'اتجاه القبلة الفلكي',
+              style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 8),
+            Text(
+              'الزاوية من الشمال: ${_qiblaAngle.toStringAsFixed(1)}°',
+              style: GoogleFonts.tajawal(fontSize: 16, fontWeight: FontWeight.w700, color: widget.accentColor),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'سيتم ربط الدوران المباشر بحساس البوصلة بعد اكتمال البناء بنجاح.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -177,16 +125,16 @@ class _QiblaWidgetsScreenState extends State<QiblaWidgetsScreen> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor.withOpacity(_widgetOpacity.clamp(0.15, 1.0)),
+                color: Theme.of(context).cardColor.withValues(alpha: _widgetOpacity.clamp(0.15, 1.0)),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: widget.accentColor.withOpacity(0.35)),
+                border: Border.all(color: widget.accentColor.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: widget.accentColor.withOpacity(0.2),
+                      color: widget.accentColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
