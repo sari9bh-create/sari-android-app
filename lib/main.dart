@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'core/services/prayer_service.dart';
@@ -37,18 +36,14 @@ class _SariAppState extends State<SariApp> {
     return MaterialApp(
       title: 'ساري',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar', 'SA'),
-      supportedLocales: const [Locale('ar', 'SA')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
       theme: SariTheme.buildTheme(isDark: _isDark, season: _season),
-      home: _MainHub(
-        isDark: _isDark,
-        season: _season,
-        onToggleTheme: () => setState(() => _isDark = !_isDark),
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: _MainHub(
+          isDark: _isDark,
+          season: _season,
+          onToggleTheme: () => setState(() => _isDark = !_isDark),
+        ),
       ),
     );
   }
@@ -94,7 +89,7 @@ class _MainHubState extends State<_MainHub> {
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        indicatorColor: accent.withOpacity(0.2),
+        indicatorColor: accent.withValues(alpha: 0.2),
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
@@ -185,109 +180,106 @@ class _HomeDashboardState extends State<_HomeDashboard> {
   Widget build(BuildContext context) {
     final hijri = HijriCalendar.now();
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('ساري', style: GoogleFonts.tajawal(fontSize: 28, fontWeight: FontWeight.w800)),
-                    Text(
-                      '${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear} هـ',
-                      style: GoogleFonts.tajawal(fontSize: 13, color: widget.accent, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  onPressed: widget.onToggleTheme,
-                  icon: Icon(
-                    widget.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                    color: widget.accent,
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ساري', style: GoogleFonts.tajawal(fontSize: 28, fontWeight: FontWeight.w800)),
+                  Text(
+                    '${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear} هـ',
+                    style: GoogleFonts.tajawal(fontSize: 13, color: widget.accent, fontWeight: FontWeight.w600),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              SariTheme.getSeasonMessage(widget.season),
-              style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: widget.accent.withOpacity(0.35)),
+                ],
               ),
-              child: _prayerResult == null
-                  ? Center(child: CircularProgressIndicator(color: widget.accent))
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('الصلاة القادمة', style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey)),
-                        const SizedBox(height: 4),
-                        Text(
-                          _prayerResult!.nextPrayerName,
-                          style: GoogleFonts.tajawal(fontSize: 24, fontWeight: FontWeight.w800, color: widget.accent),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'المتبقي: ${PrayerService.formatDuration(_prayerResult!.remaining)}',
-                          style: GoogleFonts.tajawal(fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                        const Divider(height: 24),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          children: _prayerResult!.allPrayersFormatted.entries
-                              .map((e) => Chip(
-                                    label: Text(
-                                      '${e.key}: ${e.value}',
-                                      style: GoogleFonts.tajawal(fontSize: 12),
-                                    ),
-                                  ))
-                              .toList(),
-                        ),
-                      ],
-                    ),
+              IconButton(
+                onPressed: widget.onToggleTheme,
+                icon: Icon(
+                  widget.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: widget.accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            SariTheme.getSeasonMessage(widget.season),
+            style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: widget.accent.withValues(alpha: 0.35)),
             ),
-            const SizedBox(height: 16),
-            _shortcutCard(
-              title: 'القرآن الكريم — قراءة واستماع',
-              subtitle: 'تلاوات مختارة مع تكرار السورة للحفظ وتكبير الخط',
-              icon: Icons.menu_book_rounded,
-              onTap: () => widget.onNavigate(1),
-            ),
-            const SizedBox(height: 10),
-            _shortcutCard(
-              title: 'الأذكار والمسبحة الإلكترونية',
-              subtitle: 'أذكار الصباح وعداد تسبيح تفاعلي بالاهتزاز',
-              icon: Icons.self_improvement_rounded,
-              onTap: () => widget.onNavigate(2),
-            ),
-            const SizedBox(height: 10),
-            _shortcutCard(
-              title: 'بوصلة القبلة واستوديو الويدجت',
-              subtitle: 'تحديد القبلة وتخصيص شفافية الويدجت الـ 10',
-              icon: Icons.explore_rounded,
-              onTap: () => widget.onNavigate(3),
-            ),
-            const SizedBox(height: 10),
-            _shortcutCard(
-              title: 'استوديو الساعة المتكيّفة',
-              subtitle: 'تخصيص الساعة بتأثير العمق والحجم والشفافية',
-              icon: Icons.watch_later_rounded,
-              onTap: () => widget.onNavigate(4),
-            ),
-          ],
-        ),
+            child: _prayerResult == null
+                ? Center(child: CircularProgressIndicator(color: widget.accent))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('الصلاة القادمة', style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey)),
+                      const SizedBox(height: 4),
+                      Text(
+                        _prayerResult!.nextPrayerName,
+                        style: GoogleFonts.tajawal(fontSize: 24, fontWeight: FontWeight.w800, color: widget.accent),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'المتبقي: ${PrayerService.formatDuration(_prayerResult!.remaining)}',
+                        style: GoogleFonts.tajawal(fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      const Divider(height: 24),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: _prayerResult!.allPrayersFormatted.entries
+                            .map((e) => Chip(
+                                  label: Text(
+                                    '${e.key}: ${e.value}',
+                                    style: GoogleFonts.tajawal(fontSize: 12),
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 16),
+          _shortcutCard(
+            title: 'القرآن الكريم — قراءة واستماع',
+            subtitle: 'تلاوات مختارة مع تكرار السورة للحفظ وتكبير الخط',
+            icon: Icons.menu_book_rounded,
+            onTap: () => widget.onNavigate(1),
+          ),
+          const SizedBox(height: 10),
+          _shortcutCard(
+            title: 'الأذكار والمسبحة الإلكترونية',
+            subtitle: 'أذكار الصباح وعداد تسبيح تفاعلي بالاهتزاز',
+            icon: Icons.self_improvement_rounded,
+            onTap: () => widget.onNavigate(2),
+          ),
+          const SizedBox(height: 10),
+          _shortcutCard(
+            title: 'بوصلة القبلة واستوديو الويدجت',
+            subtitle: 'تحديد القبلة وتخصيص شفافية الويدجت الـ 10',
+            icon: Icons.explore_rounded,
+            onTap: () => widget.onNavigate(3),
+          ),
+          const SizedBox(height: 10),
+          _shortcutCard(
+            title: 'استوديو الساعة المتكيّفة',
+            subtitle: 'تخصيص الساعة بتأثير العمق والحجم والشفافية',
+            icon: Icons.watch_later_rounded,
+            onTap: () => widget.onNavigate(4),
+          ),
+        ],
       ),
     );
   }
