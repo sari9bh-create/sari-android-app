@@ -1,6 +1,4 @@
 import 'package:adhan/adhan.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:intl/intl.dart';
 
 class PrayerTimesResult {
   final String nextPrayerName;
@@ -17,52 +15,38 @@ class PrayerTimesResult {
 }
 
 class PrayerService {
-  /// حساب مواقيت الصلاة حسب إحداثيات المستخدم (أو المحرق كقيمة احتياطية آمنة)
-  static Future<PrayerTimesResult> getPrayerTimes() async {
-    double latitude = 26.2572;
-    double longitude = 50.6119;
-
-    try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (serviceEnabled) {
-        LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-        if (permission == LocationPermission.whileInUse ||
-            permission == LocationPermission.always) {
-          final pos = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.low,
-          );
-          latitude = pos.latitude;
-          longitude = pos.longitude;
-        }
-      }
-    } catch (_) {
-      // استخدام الإحداثيات الاحتياطية في حال تعذّر الوصول للموقع
-    }
-
+  static Future<PrayerTimesResult> getPrayerTimes({
+    double latitude = 26.2572,
+    double longitude = 50.6119,
+  }) async {
     final coordinates = Coordinates(latitude, longitude);
     final params = CalculationMethod.umm_al_qura.getParameters();
     params.madhab = Madhab.shafi;
 
     final now = DateTime.now();
-    final dateComponents = DateComponents.from(now);
-    final prayerTimes = PrayerTimes(coordinates, dateComponents, params);
+    final prayerTimes = PrayerTimes(coordinates, DateComponents.from(now), params);
 
-    final formatter = DateFormat('hh:mm a', 'ar');
+    String fmt(DateTime dt) {
+      final hour24 = dt.hour;
+      final period = hour24 >= 12 ? 'م' : 'ص';
+      final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
+      final h = hour12.toString().padLeft(2, '0');
+      final m = dt.minute.toString().padLeft(2, '0');
+      return '$h:$m $period';
+    }
+
     final Map<String, String> formatted = {
-      'الفجر': formatter.format(prayerTimes.fajr),
-      'الشروق': formatter.format(prayerTimes.sunrise),
-      'الظهر': formatter.format(prayerTimes.dhuhr),
-      'العصر': formatter.format(prayerTimes.asr),
-      'المغرب': formatter.format(prayerTimes.maghrib),
-      'العشاء': formatter.format(prayerTimes.isha),
+      'الفجر': fmt(prayerTimes.fajr),
+      'الشروق': fmt(prayerTimes.sunrise),
+      'الظهر': fmt(prayerTimes.dhuhr),
+      'العصر': fmt(prayerTimes.asr),
+      'المغرب': fmt(prayerTimes.maghrib),
+      'العشاء': fmt(prayerTimes.isha),
     };
 
     final next = prayerTimes.nextPrayer();
-    DateTime nextTime = prayerTimes.nextPrayerTime() ??
-        prayerTimes.fajr.add(const Duration(days: 1));
+    DateTime nextTime =
+        prayerTimes.nextPrayerTime() ?? prayerTimes.fajr.add(const Duration(days: 1));
     String nextName = _arabicPrayerName(next);
 
     if (next == Prayer.none) {
