@@ -7,6 +7,8 @@ import 'core/services/prayer_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/azkar_tasbeeh/azkar_tasbeeh_screen.dart';
 import 'features/lock_clock_studio/lock_clock_studio.dart';
+import 'features/qibla_widgets/qibla_widgets_screen.dart';
+import 'features/quran/quran_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -80,10 +82,11 @@ class _MainHubState extends State<_MainHub> {
         season: widget.season,
         accent: accent,
         onToggleTheme: widget.onToggleTheme,
-        onOpenClock: () => setState(() => _index = 2),
-        onOpenAzkar: () => setState(() => _index = 1),
+        onNavigate: (i) => setState(() => _index = i),
       ),
+      QuranScreen(accentColor: accent, isDark: widget.isDark),
       AzkarTasbeehScreen(accentColor: accent, isDark: widget.isDark),
+      QiblaWidgetsScreen(accentColor: accent, isDark: widget.isDark),
       const LockClockStudioScreen(),
     ];
 
@@ -100,9 +103,19 @@ class _MainHubState extends State<_MainHub> {
             label: 'الرئيسية',
           ),
           NavigationDestination(
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book_rounded, color: accent),
+            label: 'القرآن',
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.self_improvement_outlined),
             selectedIcon: Icon(Icons.self_improvement_rounded, color: accent),
-            label: 'الأذكار والعداد',
+            label: 'الأذكار',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded, color: accent),
+            label: 'القبلة',
           ),
           NavigationDestination(
             icon: const Icon(Icons.access_time_outlined),
@@ -120,16 +133,14 @@ class _HomeDashboard extends StatefulWidget {
   final IslamicSeason season;
   final Color accent;
   final VoidCallback onToggleTheme;
-  final VoidCallback onOpenClock;
-  final VoidCallback onOpenAzkar;
+  final ValueChanged<int> onNavigate;
 
   const _HomeDashboard({
     required this.isDark,
     required this.season,
     required this.accent,
     required this.onToggleTheme,
-    required this.onOpenClock,
-    required this.onOpenAzkar,
+    required this.onNavigate,
   });
 
   @override
@@ -202,14 +213,12 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               SariTheme.getSeasonMessage(widget.season),
               style: GoogleFonts.tajawal(fontSize: 13, color: Colors.grey),
             ),
             const SizedBox(height: 18),
-
-            // بطاقة الصلاة القادمة والعد التنازلي
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -249,20 +258,33 @@ class _HomeDashboardState extends State<_HomeDashboard> {
                       ],
                     ),
             ),
-
             const SizedBox(height: 16),
             _shortcutCard(
-              title: 'الأذكار والمسبحة الإلكترونية',
-              subtitle: 'أذكار الصباح وعداد تسبيح مع اهتزاز وتحديد الهدف',
-              icon: Icons.self_improvement_rounded,
-              onTap: widget.onOpenAzkar,
+              title: 'القرآن الكريم — قراءة واستماع',
+              subtitle: 'تلاوات مختارة مع تكرار السورة للحفظ وتكبير الخط',
+              icon: Icons.menu_book_rounded,
+              onTap: () => widget.onNavigate(1),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            _shortcutCard(
+              title: 'الأذكار والمسبحة الإلكترونية',
+              subtitle: 'أذكار الصباح وعداد تسبيح تفاعلي بالاهتزاز',
+              icon: Icons.self_improvement_rounded,
+              onTap: () => widget.onNavigate(2),
+            ),
+            const SizedBox(height: 10),
+            _shortcutCard(
+              title: 'بوصلة القبلة واستوديو الويدجت',
+              subtitle: 'تحديد القبلة وتخصيص شفافية الويدجت الـ 10',
+              icon: Icons.explore_rounded,
+              onTap: () => widget.onNavigate(3),
+            ),
+            const SizedBox(height: 10),
             _shortcutCard(
               title: 'استوديو الساعة المتكيّفة',
-              subtitle: 'معاينة وتخصيص الساعة بتأثير العمق وخط تجوال',
+              subtitle: 'تخصيص الساعة بتأثير العمق والحجم والشفافية',
               icon: Icons.watch_later_rounded,
-              onTap: widget.onOpenClock,
+              onTap: () => widget.onNavigate(4),
             ),
           ],
         ),
@@ -280,14 +302,14 @@ class _HomeDashboardState extends State<_HomeDashboard> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(22),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(22),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 32, color: widget.accent),
+            Icon(icon, size: 30, color: widget.accent),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
