@@ -28,6 +28,14 @@ jobs:
       - name: Setup Android project if missing
         run: flutter create . --org com.sari.app --project-name sari_android_app --platforms=android
 
+      - name: Fix Kotlin and SDK versions in Android files
+        run: |
+          sed -i "s/ext.kotlin_version = .*/ext.kotlin_version = '1.9.24'/" android/build.gradle || true
+          sed -i "s/compileSdk = .*/compileSdk = 34/" android/app/build.gradle || true
+          sed -i "s/compileSdkVersion .*/compileSdkVersion 34/" android/app/build.gradle || true
+          sed -i "s/targetSdk = .*/targetSdk = 34/" android/app/build.gradle || true
+          sed -i "s/targetSdkVersion .*/targetSdkVersion 34/" android/app/build.gradle || true
+
       - name: Install dependencies
         run: flutter pub get
 
