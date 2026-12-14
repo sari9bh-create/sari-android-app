@@ -45,13 +45,16 @@ class PrayerService {
     };
 
     final next = prayerTimes.nextPrayer();
-    DateTime nextTime =
-        prayerTimes.nextPrayerTime() ?? prayerTimes.fajr.add(const Duration(days: 1));
-    String nextName = _arabicPrayerName(next);
+    DateTime nextTime;
+    String nextName;
 
     if (next == Prayer.none) {
       nextName = 'الفجر';
       nextTime = prayerTimes.fajr.add(const Duration(days: 1));
+    } else {
+      nextName = _arabicPrayerName(next);
+      nextTime = prayerTimes.timeForPrayer(next) ??
+          prayerTimes.fajr.add(const Duration(days: 1));
     }
 
     final diff = nextTime.difference(now);
