@@ -89,7 +89,7 @@ class _MainHubState extends State<_MainHub> {
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        indicatorColor: accent.withValues(alpha: 0.2),
+        indicatorColor: accent.withOpacity(0.2),
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
@@ -217,7 +217,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: widget.accent.withValues(alpha: 0.35)),
+              border: Border.all(color: widget.accent.withOpacity(0.35)),
             ),
             child: _prayerResult == null
                 ? Center(child: CircularProgressIndicator(color: widget.accent))
